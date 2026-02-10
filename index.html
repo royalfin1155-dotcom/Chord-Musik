@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChordMaster Pro - Belajar Chord Piano, Gitar, & Ukulele</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        /* Piano Styles */
+        .piano-container {
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            background: #1e293b;
+            border-radius: 12px;
+            overflow-x: auto;
+        }
+        .white-key {
+            width: 40px;
+            height: 150px;
+            background: white;
+            border: 1px solid #ccc;
+            border-radius: 0 0 4px 4px;
+            position: relative;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .black-key {
+            width: 28px;
+            height: 90px;
+            background: #334155;
+            margin-left: -14px;
+            margin-right: -14px;
+            z-index: 2;
+            border-radius: 0 0 4px 4px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .key-active { background-color: #3b82f6 !important; }
+        .finger-num {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #ef4444;
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        /* Guitar/Ukulele Fretboard */
+        .fretboard {
+            display: flex;
+            background: #475569;
+            padding: 20px;
+            border-radius: 8px;
+            position: relative;
+            margin: 20px auto;
+            max-width: 600px;
+            border: 4px solid #1e293b;
+        }
+        .string {
+            flex: 1;
+            height: 200px;
+            border-right: 2px solid #94a3b8;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        .string::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            height: 100%;
+            width: 2px;
+            background: #cbd5e1;
+            transform: translateX(-50%);
+        }
+        .fret-line {
+            height: 40px;
+            border-bottom: 3px solid #1e293b;
+            position: relative;
+        }
+        .marker {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 24px;
+            height: 24px;
+            background: #ef4444;
+            color: white;
+            border-radius: 50%;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        .nut {
+            height: 10px;
+            background: #f1f5f9;
+            width: 100%;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto">
+        <header class="text-center mb-10">
+            <h1 class="text-4xl font-bold text-slate-800 mb-2">ChordMaster Pro</h1>
+            <p class="text-slate-600 italic">"Panduan Lengkap Penempatan Jari untuk Semua Instrumen"</p>
+        </header>
+
+        <!-- Selector Section -->
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Alat Musik -->
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Pilih Alat Musik</label>
+                    <select id="instrumentSelect" class="w-full p-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none transition-all">
+                        <option value="piano">🎹 Piano / Keyboard</option>
+                        <option value="guitar">🎸 Gitar (6 String)</option>
+                        <option value="ukulele">🪕 Ukulele (GCEA)</option>
+                    </select>
+                </div>
+
+                <!-- Akar Chord -->
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Kunci Dasar (Root)</label>
+                    <div class="grid grid-cols-4 gap-2" id="rootKeys">
+                        <!-- Generated via JS -->
+                    </div>
+                </div>
+
+                <!-- Tipe Chord -->
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Tipe Chord</label>
+                    <select id="typeSelect" class="w-full p-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none transition-all">
+                        <option value="maj">Major</option>
+                        <option value="min">Minor</option>
+                        <option value="7">Dominant 7th</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Visualization Display -->
+        <div id="displayArea" class="bg-white p-8 rounded-2xl shadow-lg border border-slate-200 min-h-[400px]">
+            <div class="text-center mb-6">
+                <h2 id="chordTitle" class="text-3xl font-bold text-blue-600">C Major</h2>
+                <p id="chordDescription" class="text-slate-500">Ikuti indikator angka untuk posisi jari yang benar.</p>
+            </div>
+
+            <!-- Piano Display -->
+            <div id="pianoDisplay" class="piano-container hidden">
+                <!-- Keys generated via JS -->
+            </div>
+
+            <!-- String Display (Guitar/Ukulele) -->
+            <div id="stringDisplay" class="hidden">
+                <div id="fretboard" class="fretboard">
+                    <!-- Strings generated via JS -->
+                </div>
+                <div class="mt-4 flex flex-col items-center gap-2 text-sm text-slate-600">
+                    <div class="flex items-center gap-2"><span class="w-4 h-4 rounded-full bg-red-500"></span> Angka = Nomor Jari (1: Telunjuk s/d 4: Kelingking)</div>
+                    <div class="flex items-center gap-2 font-bold text-green-600">○ = Open String (Bunyikan tanpa ditekan)</div>
+                </div>
+            </div>
+            
+            <div id="noDataMessage" class="hidden text-center p-10 text-slate-400 italic">
+                Data chord untuk variasi ini akan segera ditambahkan.
+            </div>
+        </div>
+
+        <!-- Footer Info -->
+        <footer class="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-blue-50 p-4 rounded-xl border border-blue-100">
+                <h3 class="font-bold text-blue-800 mb-2">Panduan Piano</h3>
+                <ul class="text-sm text-blue-700 space-y-1">
+                    <li>1: Jempol</li>
+                    <li>2: Telunjuk</li>
+                    <li>3: Jari Tengah</li>
+                    <li>4: Jari Manis</li>
+                    <li>5: Jari Kelingking</li>
+                </ul>
+            </div>
+            <div class="bg-orange-50 p-4 rounded-xl border border-orange-100">
+                <h3 class="font-bold text-orange-800 mb-2">Panduan Gitar/Ukulele</h3>
+                <ul class="text-sm text-orange-700 space-y-1">
+                    <li>1: Telunjuk</li>
+                    <li>2: Jari Tengah</li>
+                    <li>3: Jari Manis</li>
+                    <li>4: Jari Kelingking</li>
+                    <li>○: Senar terbuka (Open)</li>
+                </ul>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Database Chord Lengkap
+        const chordDB = {
+            'C': {
+                'maj': {
+                    piano: [ {k: 0, f: 1}, {k: 4, f: 3}, {k: 7, f: 5} ],
+                    guitar: [ {s: 5, r: 3, f: 3}, {s: 4, r: 2, f: 2}, {s: 2, r: 1, f: 1}, {s: 1, r: 0, f: 0}, {s: 3, r: 0, f: 0} ],
+                    ukulele: [ {s: 4, r: 0, f: 0}, {s: 3, r: 0, f: 0}, {s: 2, r: 0, f: 0}, {s: 1, r: 3, f: 3} ]
+                },
+                'min': {
+                    piano: [ {k: 0, f: 1}, {k: 3, f: 2}, {k: 7, f: 5} ],
+                    guitar: [ {s: 5, r: 3, f: 3}, {s: 4, r: 5, f: 4}, {s: 3, r: 5, f: 3}, {s: 2, r: 4, f: 2}, {s: 1, r: 3, f: 1} ],
+                    ukulele: [ {s: 4, r: 0, f: 0}, {s: 3, r: 3, f: 3}, {s: 2, r: 3, f: 2}, {s: 1, r: 3, f: 1} ]
+                },
+                '7': {
+                   piano: [ {k: 0, f: 1}, {k: 4, f: 2}, {k: 7, f: 3}, {k: 10, f: 5} ],
+                   guitar: [ {s: 5, r: 3, f: 3}, {s: 4, r: 2, f: 2}, {s: 3, r: 3, f: 4}, {s: 2, r: 1, f: 1} ],
+                   ukulele: [ {s: 4, r: 0, f: 0}, {s: 3, r: 0, f: 0}, {s: 2, r: 0, f: 0}, {s: 1, r: 1, f: 1} ]
+                }
+            },
+            'D': {
+                'maj': {
+                    piano: [ {k: 2, f: 1}, {k: 6, f: 3}, {k: 9, f: 5} ],
+                    guitar: [ {s: 3, r: 2, f: 1}, {s: 2, r: 3, f: 3}, {s: 1, r: 2, f: 2}, {s: 4, r: 0, f: 0} ],
+                    ukulele: [ {s: 4, r: 2, f: 1}, {s: 3, r: 2, f: 2}, {s: 2, r: 2, f: 3}, {s: 1, r: 0, f: 0} ]
+                },
+                'min': {
+                    piano: [ {k: 2, f: 1}, {k: 5, f: 2}, {k: 9, f: 5} ],
+                    guitar: [ {s: 3, r: 2, f: 2}, {s: 2, r: 3, f: 3}, {s: 1, r: 1, f: 1}, {s: 4, r: 0, f: 0} ],
+                    ukulele: [ {s: 4, r: 2, f: 2}, {s: 3, r: 2, f: 3}, {s: 2, r: 1, f: 1}, {s: 1, r: 0, f: 0} ]
+                },
+                '7': {
+                    piano: [ {k: 2, f: 1}, {k: 6, f: 2}, {k: 9, f: 3}, {k: 0, f: 5} ],
+                    guitar: [ {s: 3, r: 2, f: 2}, {s: 2, r: 1, f: 1}, {s: 1, r: 2, f: 3}, {s: 4, r: 0, f: 0} ],
+                    ukulele: [ {s: 4, r: 2, f: 2}, {s: 3, r: 0, f: 0}, {s: 2, r: 2, f: 3}, {s: 1, r: 0, f: 0} ]
+                }
+            },
+            'E': {
+                'maj': {
+                    piano: [ {k: 4, f: 1}, {k: 8, f: 3}, {k: 11, f: 5} ],
+                    guitar: [ {s: 6, r: 0, f: 0}, {s: 5, r: 2, f: 2}, {s: 4, r: 2, f: 3}, {s: 3, r: 1, f: 1}, {s: 2, r: 0, f: 0}, {s: 1, r: 0, f: 0} ],
+                    ukulele: [ {s: 4, r: 1, f: 1}, {s: 3, r: 4, f: 4}, {s: 2, r: 0, f: 0}, {s: 1, r: 2, f: 2} ]
+                },
+                'min': {
+                    piano: [ {k: 4, f: 1}, {k: 7, f: 2}, {k: 11, f: 5} ],
+                    guitar: [ {s: 6, r: 0, f: 0}, {s: 5, r: 2, f: 2}, {s: 4, r: 2, f: 3}, {s: 3, r: 0, f: 0}, {s: 2, r: 0, f: 0}, {s: 1, r: 0, f: 0} ],
+                    ukulele: [ {s: 4, r: 0, f: 0}, {s: 3, r: 4, f: 4}, {s: 2, r: 3, f: 3}, {s: 1, r: 2, f: 2} ]
+                },
+                '7': {
+                    piano: [ {k: 4, f: 1}, {k: 8, f: 2}, {k: 11, f: 3}, {k: 2, f: 5} ],
+                    guitar: [ {s: 6, r: 0, f: 0}, {s: 5, r: 2, f: 2}, {s: 4, r: 0, f: 0}, {s: 3, r: 1, f: 1}, {s: 2, r: 0, f: 0}, {s: 1, r: 0, f: 0} ],
+                    ukulele: [ {s: 4, r: 1, f: 1}, {s: 3, r: 2, f: 2}, {s: 2, r: 0, f: 0}, {s: 1, r: 2, f: 3} ]
+                }
+            },
+            'F': {
+                'maj': {
+                    piano: [ {k: 5, f: 1}, {k: 9, f: 3}, {k: 12, f: 5} ],
+                    guitar: [ {s: 6, r: 1, f: 1}, {s: 5, r: 3, f: 3}, {s: 4, r: 3, f: 4}, {s: 3, r: 2, f: 2}, {s: 2, r: 1, f: 1}, {s: 1, r: 1, f: 1} ],
+                    ukulele: [ {s: 4, r: 2, f: 2}, {s: 3, r: 0, f: 0}, {s: 2, r: 1, f: 1}, {s: 1, r: 0, f: 0} ]
+                },
+                'min': {
+                    piano: [ {k: 5, f: 1}, {k: 8, f: 2}, {k: 12, f: 5} ],
+                    guitar: [ {s: 6, r: 1, f: 1}, {s: 5, r: 3, f: 3}, {s: 4, r: 3, f: 4}, {s: 3, r: 1, f: 1}, {s: 2, r: 1, f: 1}, {s: 1, r: 1, f: 1} ],
+                    ukulele: [ {s: 4, r: 1, f: 1}, {s: 3, r: 0, f: 0}, {s: 2, r: 1, f: 2}, {s: 1, r: 3, f: 4} ]
+                },
+                '7': {
+                    piano: [ {k: 5, f: 1}, {k: 9, f: 2}, {k: 12, f: 3}, {k: 3, f: 5} ],
+                    guitar: [ {s: 6, r: 1, f: 1}, {s: 5, r: 3, f: 3}, {s: 4, r: 1, f: 1}, {s: 3, r: 2, f: 2}, {s: 2, r: 1, f: 1}, {s: 1, r: 1, f: 1} ],
+                    ukulele: [ {s: 4, r: 2, f: 2}, {s: 3, r: 3, f: 3}, {s: 2, r: 1, f: 1}, {s: 1, r: 0, f: 0} ]
+                }
+            },
+            'G': {
+                'maj': {
+                    piano: [ {k: 7, f: 1}, {k: 11, f: 3}, {k: 14, f: 5} ],
+                    guitar: [ {s: 6, r: 3, f: 2}, {s: 5, r: 2, f: 1}, {s: 4, r: 0, f: 0}, {s: 3, r: 0, f: 0}, {s: 2, r: 0, f: 0}, {s: 1, r: 3, f: 3} ],
+                    ukulele: [ {s: 4, r: 0, f: 0}, {s: 3, r: 2, f: 1}, {s: 2, r: 3, f: 3}, {s: 1, r: 2, f: 2} ]
+                },
+                'min': {
+                    piano: [ {k: 7, f: 1}, {k: 10, f: 2}, {k: 14, f: 5} ],
+                    guitar: [ {s: 6, r: 3, f: 1}, {s: 5, r: 5, f: 3}, {s: 4, r: 5, f: 4}, {s: 3, r: 3, f: 1}, {s: 2, r: 3, f: 1}, {s: 1, r: 3, f: 1} ],
+                    ukulele: [ {s: 4, r: 0, f: 0}, {s: 3, r: 2, f: 2}, {s: 2, r: 3, f: 3}, {s: 1, r: 1, f: 1} ]
+                },
+                '7': {
+                    piano: [ {k: 7, f: 1}, {k: 11, f: 2}, {k: 14, f: 3}, {k: 5, f: 5} ],
+                    guitar: [ {s: 6, r: 3, f: 3}, {s: 5, r: 2, f: 2}, {s: 4, r: 0, f: 0}, {s: 3, r: 0, f: 0}, {s: 2, r: 0, f: 0}, {s: 1, r: 1, f: 1} ],
+                    ukulele: [ {s: 4, r: 0, f: 0}, {s: 3, r: 2, f: 1}, {s: 2, r: 1, f: 2}, {s: 1, r: 2, f: 3} ]
+                }
+            },
+            'A': {
+                'maj': {
+                    piano: [ {k: 9, f: 1}, {k: 13, f: 3}, {k: 16, f: 5} ],
+                    guitar: [ {s: 5, r: 0, f: 0}, {s: 4, r: 2, f: 1}, {s: 3, r: 2, f: 2}, {s: 2, r: 2, f: 3}, {s: 1, r: 0, f: 0} ],
+                    ukulele: [ {s: 4, r: 2, f: 2}, {s: 3, r: 1, f: 1}, {s: 2, r: 0, f: 0}, {s: 1, r: 0, f: 0} ]
+                },
+                'min': {
+                    piano: [ {k: 9, f: 1}, {k: 12, f: 2}, {k: 16, f: 5} ],
+                    guitar: [ {s: 5, r: 0, f: 0}, {s: 4, r: 2, f: 2}, {s: 3, r: 2, f: 3}, {s: 2, r: 1, f: 1}, {s: 1, r: 0, f: 0} ],
+                    ukulele: [ {s: 4, r: 2, f: 2}, {s: 3, r: 0, f: 0}, {s: 2, r: 0, f: 0}, {s: 1, r: 0, f: 0} ]
+                },
+                '7': {
+                    piano: [ {k: 9, f: 1}, {k: 13, f: 2}, {k: 16, f: 3}, {k: 7, f: 5} ],
+                    guitar: [ {s: 5, r: 0, f: 0}, {s: 4, r: 2, f: 2}, {s: 3, r: 0, f: 0}, {s: 2, r: 2, f: 3}, {s: 1, r: 0, f: 0} ],
+                    ukulele: [ {s: 4, r: 0, f: 0}, {s: 3, r: 1, f: 1}, {s: 2, r: 0, f: 0}, {s: 1, r: 0, f: 0} ]
+                }
+            },
+            'B': {
+                'maj': {
+                    piano: [ {k: 11, f: 1}, {k: 15, f: 3}, {k: 18, f: 5} ],
+                    guitar: [ {s: 5, r: 2, f: 1}, {s: 4, r: 4, f: 2}, {s: 3, r: 4, f: 3}, {s: 2, r: 4, f: 4}, {s: 1, r: 2, f: 1} ],
+                    ukulele: [ {s: 4, r: 4, f: 3}, {s: 3, r: 3, f: 2}, {s: 2, r: 2, f: 1}, {s: 1, r: 2, f: 1} ]
+                },
+                'min': {
+                    piano: [ {k: 11, f: 1}, {k: 14, f: 2}, {k: 18, f: 5} ],
+                    guitar: [ {s: 5, r: 2, f: 1}, {s: 4, r: 4, f: 3}, {s: 3, r: 4, f: 4}, {s: 2, r: 3, f: 2}, {s: 1, r: 2, f: 1} ],
+                    ukulele: [ {s: 4, r: 4, f: 4}, {s: 3, r: 2, f: 2}, {s: 2, r: 2, f: 2}, {s: 1, r: 2, f: 2} ]
+                },
+                '7': {
+                    piano: [ {k: 11, f: 1}, {k: 15, f: 2}, {k: 18, f: 3}, {k: 9, f: 5} ],
+                    guitar: [ {s: 5, r: 2, f: 2}, {s: 4, r: 1, f: 1}, {s: 3, r: 2, f: 3}, {s: 2, r: 0, f: 0}, {s: 1, r: 2, f: 4} ],
+                    ukulele: [ {s: 4, r: 2, f: 2}, {s: 3, r: 3, f: 3}, {s: 2, r: 2, f: 2}, {s: 1, r: 2, f: 2} ]
+                }
+            }
+        };
+
+        const roots = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+        let currentRoot = 'C';
+        let currentType = 'maj';
+        let currentInstrument = 'piano';
+
+        // Initialize UI
+        function init() {
+            const rootContainer = document.getElementById('rootKeys');
+            roots.forEach(r => {
+                const btn = document.createElement('button');
+                btn.innerText = r;
+                btn.className = `p-2 text-sm font-bold rounded border transition-all ${r === 'C' ? 'bg-blue-600 text-white border-blue-600' : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'}`;
+                btn.onclick = () => {
+                    currentRoot = r;
+                    updateActiveRoot();
+                    render();
+                };
+                rootContainer.appendChild(btn);
+            });
+
+            document.getElementById('instrumentSelect').onchange = (e) => {
+                currentInstrument = e.target.value;
+                render();
+            };
+            document.getElementById('typeSelect').onchange = (e) => {
+                currentType = e.target.value;
+                render();
+            };
+
+            render();
+        }
+
+        function updateActiveRoot() {
+            const btns = document.getElementById('rootKeys').children;
+            Array.from(btns).forEach(b => {
+                if (b.innerText === currentRoot) {
+                    b.className = "p-2 text-sm font-bold rounded border bg-blue-600 text-white border-blue-600 shadow-md";
+                } else {
+                    b.className = "p-2 text-sm font-bold rounded border bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200";
+                }
+            });
+        }
+
+        function render() {
+            const pianoDisp = document.getElementById('pianoDisplay');
+            const stringDisp = document.getElementById('stringDisplay');
+            const noData = document.getElementById('noDataMessage');
+            const title = document.getElementById('chordTitle');
+            
+            title.innerText = `${currentRoot} ${document.querySelector(`#typeSelect option[value="${currentType}"]`).text}`;
+
+            const chordData = (chordDB[currentRoot] && chordDB[currentRoot][currentType]) ? chordDB[currentRoot][currentType] : null;
+
+            if (!chordData) {
+                pianoDisp.classList.add('hidden');
+                stringDisp.classList.add('hidden');
+                noData.classList.remove('hidden');
+                return;
+            }
+
+            noData.classList.add('hidden');
+
+            if (currentInstrument === 'piano') {
+                pianoDisp.classList.remove('hidden');
+                stringDisp.classList.add('hidden');
+                renderPiano(chordData.piano || []);
+            } else {
+                pianoDisp.classList.add('hidden');
+                stringDisp.classList.remove('hidden');
+                renderFretboard(chordData[currentInstrument] || [], currentInstrument === 'ukulele' ? 4 : 6);
+            }
+        }
+
+        function renderPiano(activeNotes) {
+            const container = document.getElementById('pianoDisplay');
+            container.innerHTML = '';
+            
+            const pattern = [0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0]; // 0: Putih, 1: Hitam
+            
+            for (let i = 0; i < 24; i++) {
+                const noteIndex = i % 12;
+                const isBlack = pattern[noteIndex] === 1;
+                const key = document.createElement('div');
+                key.className = isBlack ? 'black-key' : 'white-key';
+                
+                const activeNote = activeNotes.find(n => n.k === i);
+                if (activeNote) {
+                    key.classList.add('key-active');
+                    const finger = document.createElement('div');
+                    finger.className = 'finger-num';
+                    finger.innerText = activeNote.f;
+                    key.appendChild(finger);
+                }
+                
+                container.appendChild(key);
+            }
+        }
+
+        function renderFretboard(positions, numStrings) {
+            const container = document.getElementById('fretboard');
+            container.innerHTML = '';
+            
+            for (let s = numStrings; s >= 1; s--) {
+                const stringDiv = document.createElement('div');
+                stringDiv.className = 'string';
+                
+                const nut = document.createElement('div');
+                nut.className = 'nut';
+                stringDiv.appendChild(nut);
+
+                for (let r = 1; r <= 5; r++) {
+                    const fret = document.createElement('div');
+                    fret.className = 'fret-line';
+                    
+                    const pos = positions.find(p => p.s === s && p.r === r);
+                    if (pos) {
+                        const marker = document.createElement('div');
+                        marker.className = 'marker';
+                        marker.innerText = pos.f;
+                        fret.appendChild(marker);
+                    }
+                    
+                    stringDiv.appendChild(fret);
+                }
+                
+                const openPos = positions.find(p => p.s === s && p.r === 0);
+                if (openPos) {
+                   const openMarker = document.createElement('div');
+                   openMarker.style = "position:absolute; top:-22px; left:50%; transform:translateX(-50%); color:#16a34a; font-size:20px; font-weight:bold;";
+                   openMarker.innerText = "○";
+                   stringDiv.appendChild(openMarker);
+                }
+
+                container.appendChild(stringDiv);
+            }
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
